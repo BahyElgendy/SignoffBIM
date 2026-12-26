@@ -1,0 +1,48 @@
+name: Share a rule file
+description: Offer a rule file for a client's published standard.
+title: "Rule file: "
+labels: [rule-file]
+body:
+  - type: markdown
+    attributes:
+      value: "**Other people can read this form.** Share only rules from a document the client has published. Leave out project and personal names. Do not attach a client's model."
+  - type: input
+    id: document
+    attributes:
+      label: Client document
+      description: Title, version and date.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Where is it published?
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: rules
+    attributes:
+      label: Rule file
+      description: Paste the whole file.
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: tested
+    attributes:
+      label: What did you test it on?
+      description: For example, a sample model. Leave out the names of private clients and projects.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Please confirm
+      options:
+        - label: The document is public, and I wrote the requirements in my own words.
+          required: true
+        - label: Anything SignoffBIM checks only in part is marked partlyChecked, and anything it cannot check is manual.
+          required: true
+        - label: The file may be shared under the project's MIT licence.
+          required: true

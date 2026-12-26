@@ -1,0 +1,27 @@
+{
+  "name": "OC San BIM QC checklist (Appendix E)",
+  "source": "Orange County Sanitation District, CAD/BIM Standards Manual, June 3 2025, Table E.1. Unofficial: OC San supplies its own checksets.",
+  "placeholderValues": [ "Author", "Checker", "Designer", "Approver", "TBC", "-" ],
+  "ignoreViewPrefixes": [ "{3D", "Navis" ],
+  "requirements": [
+    { "title": "Revit warnings are below 100", "clause": "Table E.1", "check": "warnings", "max": 99 },
+    { "title": "AutoCAD references are linked, not imported", "clause": "Table E.1", "check": "importedCad",
+      "partlyChecked": true, "note": "CAD nested inside families is not checked." },
+    { "title": "Each linked file is pinned in place", "clause": "Table E.1", "check": "pinned", "targets": [ "links" ] },
+    { "title": "Unused model views removed", "clause": "Table E.1", "check": "viewsNotOnSheets",
+      "partlyChecked": true, "note": "Reads 'unused' as 'not on a sheet'. Schedules and legends are not checked." },
+    { "title": "A 3D view called 'Navis' exists", "clause": "Table E.1", "check": "view3dNamed", "name": "Navis" },
+    { "title": "Worksharing is enabled", "clause": "Table E.1", "check": "worksharing" },
+    { "title": "Each link is on its own workset", "clause": "Table E.1", "check": "linkWorksets",
+      "note": "OC San asks for this at the first 3D submittal only." },
+    { "title": "Coordination review warnings resolved", "clause": "Table E.1", "check": "manual" },
+    { "title": "Levels and grids are copy/monitored", "clause": "Table E.1", "check": "copyMonitored", "targets": [ "levels", "grids" ],
+      "note": "Whether they still match the link is part of the coordination review." },
+    { "title": "Survey point is a State Plane coordinate", "clause": "Table E.1", "check": "manual" },
+    { "title": "Parameters match OC San's standard", "clause": "Table E.1", "check": "manual", "note": "Needs OC San's own checkset or shared parameter file." },
+    { "title": "Equipment and required data complete", "clause": "Table E.1", "check": "manual", "note": "Needs OC San's own data standard (EID)." },
+    { "title": "Design options resolved for the milestone", "clause": "Table E.1", "check": "manual" },
+    { "title": "Model is accurate to the project phase", "clause": "Table E.1", "check": "manual" },
+    { "title": "Non-standard families approved", "clause": "Table E.1", "check": "manual" }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  // Edit, save, then press Check again. Choose New rules... to add another client.
+  "name": "Office standard (example)",
+  "source": "Example rules. Replace with your own office standard.",
+  "placeholderValues": [ "Author", "Checker", "Designer", "Approver", "TBC", "-" ],
+  "ignoreViewPrefixes": [ "WIP", "{3D" ],
+  "requirements": [
+    { "title": "Fewer than 100 Revit warnings", "check": "warnings", "max": 99 },
+    { "title": "No duplicate column or foundation marks", "check": "duplicateMarks",
+      "marks": [ { "category": "OST_StructuralColumns", "prefix": "C-" },
+                 { "category": "OST_StructuralFoundation", "prefix": "F-" } ] },
+    { "title": "CAD outside families is linked, not imported", "check": "importedCad" },
+    { "title": "Links are pinned", "check": "pinned", "targets": [ "links" ] },
+    { "title": "Levels and grids are pinned", "check": "pinned", "targets": [ "levels", "grids" ] },
+    { "title": "Sheet views have a view template", "check": "viewTemplates" },
+    { "title": "Sheets have Drawn By and Checked By", "check": "requiredParameters",
+      "parameters": [ { "category": "OST_Sheets", "names": [ "Drawn By", "Checked By" ] } ] },
+    { "title": "Structural members have a material", "check": "requiredParameters",
+      "parameters": [ { "category": "OST_StructuralColumns", "names": [ "Structural Material" ] },
+                      { "category": "OST_StructuralFraming", "names": [ "Structural Material" ] } ] },
+    { "title": "No leftover drawing or 3D views off sheets", "check": "viewsNotOnSheets" }
+    // Optional, only for offices that give every member its own Mark:
+    // , { "title": "Every column has a mark", "check": "missingMarks",
+    //     "marks": [ { "category": "OST_StructuralColumns", "prefix": "C-" } ] }
+  ]
+}

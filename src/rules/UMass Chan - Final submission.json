@@ -1,0 +1,26 @@
+{
+  "name": "UMass Chan final submission",
+  "source": "UMass Chan Medical School BIM Standards v1.3 (2026), sections 4.3, 5.5 and 5.6. Unofficial summary.",
+  "ignoreViewPrefixes": [ "{3D" ],
+  "requirements": [
+    // "match" uses regular expressions on Revit's English warning text.
+    { "title": "No room, area, duplicate or wall-overlap warnings", "clause": "4.3", "check": "warnings",
+      "match": [ "\\brooms?\\b", "\\bareas?\\b", "identical instances", "duplicate '[^']+' values", "walls overlap" ] },
+    { "title": "All design options accepted", "clause": "4.3", "check": "designOptions" },
+    { "title": "All groups ungrouped", "clause": "4.3", "check": "groups" },
+    { "title": "Views not on sheets purged", "clause": "4.3", "check": "viewsNotOnSheets",
+      "partlyChecked": true, "note": "Schedules and legends are not checked." },
+    { "title": "Unused view templates purged", "clause": "4.3", "check": "unusedViewTemplates" },
+    { "title": "Grids and levels pinned", "clause": "5.5", "check": "pinned", "targets": [ "grids", "levels" ] },
+    { "title": "No imported CAD in the design", "clause": "5.6", "check": "importedCad",
+      "partlyChecked": true, "note": "CAD nested inside families is not checked." },
+    { "title": "Rendering content deleted", "clause": "4.3", "check": "manual" },
+    { "title": "Unused families purged", "clause": "4.3", "check": "unusedFamilies",
+      "note": "Unused types of a loadable family that is in use are not reported." },
+    { "title": "Empty elevation tags purged", "clause": "4.3", "check": "emptyElevationTags",
+      "note": "Tags whose views are on no sheet are found by the check for views not on sheets." },
+    { "title": "Unused rooms, spaces and areas purged", "clause": "4.3", "check": "manual" },
+    { "title": "Unused links removed", "clause": "4.3", "check": "manual" },
+    { "title": "Unused styles and materials removed", "clause": "4.3", "check": "manual" }
+  ]
+}

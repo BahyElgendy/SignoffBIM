@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Description>Checks an Autodesk Revit model against a client's BIM requirements.</Description>
+    <!-- Revit's own DLLs reference older .NET assemblies; harmless here, the newer ones are used. -->
+    <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- Development only: dotnet build -p:DemoTool=true adds the "Plant Demo Errors" button. -->
+    <DefineConstants Condition="'$(DemoTool)'=='true'">$(DefineConstants);DEMO_TOOL</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Compile against the first Revit 2025 API so the build loads on every 2025 update. Never shipped: Revit supplies these. -->
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="[2025.0.2]" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="[2025.0.2]" ExcludeAssets="runtime" PrivateAssets="all" />
+    <None Include="rules\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <!-- Never change UpgradeCode: it is how a new version finds and replaces the old one. It also replaces SubmitCheck, the name until 0.2.0. -->
+  <Package Name="SignoffBIM" Manufacturer="SignoffBIM" Version="$(Version)"
+           UpgradeCode="2201E692-EC06-4779-B345-68BDA73CF6B1" Scope="perUser">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of SignoffBIM is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+    <ui:WixUI Id="WixUI_Minimal" />
+
+    <StandardDirectory Id="AppDataFolder">
+      <Directory Id="Autodesk" Name="Autodesk">
+        <Directory Id="Revit" Name="Revit">
+          <Directory Id="Addins" Name="Addins">
+            <Directory Id="ADDINS2025" Name="2025">
+              <Directory Id="APPFOLDER" Name="SignoffBIM">
+                <Directory Id="RULESFOLDER" Name="rules" />
+              </Directory>
+            </Directory>
+          </Directory>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main">
+      <Component Directory="ADDINS2025">
+        <File Source="..\src\SignoffBIM.addin" />
+      </Component>
+      <Component Directory="APPFOLDER">
+        <File Source="$(AppFiles)SignoffBIM.dll" />
+      </Component>
+      <Component Directory="APPFOLDER">
+        <File Source="$(AppFiles)SignoffBIM.deps.json" />
+      </Component>
+      <Component Directory="APPFOLDER">
+        <File Source="..\LICENSE" Name="LICENSE.txt" />
+      </Component>
+      <!-- Supplied rules only, from the project and not the build folder, where deleted ones can linger. A user's own copies live in %APPDATA%\SignoffBIM\Rules, which this never touches. -->
+      <Files Directory="RULESFOLDER" Include="..\src\rules\*.json" />
+      <Component Directory="APPFOLDER" Guid="9D3FEEE4-4C57-464C-BE17-258EEED48450">
+        <RegistryValue Root="HKCU" Key="Software\SignoffBIM\Revit2025" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+        <RemoveFolder Id="RemoveRules" Directory="RULESFOLDER" On="uninstall" />
+        <RemoveFolder Id="RemoveApp" Directory="APPFOLDER" On="uninstall" />
+      </Component>
+    </Feature>
+  </Package>
+</Wix>

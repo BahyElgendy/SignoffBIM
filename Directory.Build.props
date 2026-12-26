@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <!-- The one place to change the version. Raise it for every installer you share: Windows treats two builds
+         with the same number as separate products and does not replace the first. -->
+    <Version Condition="'$(Version)'==''">0.3.0</Version>
+    <!-- Keeps the builder's folder names out of the program. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/SignoffBIM/</PathMap>
+    <Product>SignoffBIM</Product>
+    <Company>SignoffBIM</Company>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>

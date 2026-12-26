@@ -1,0 +1,9 @@
+bin/
+obj/
+*.user
+*.rvt
+*.xlsx
+*.pfx
+
+dist/
+*.wixpdb

@@ -1,0 +1,30 @@
+<Window x:Class="SignoffBIM.UI.ChangesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SignoffBIM" Width="860" Height="460" MinWidth="560" MinHeight="300" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="13" Background="#F5F6F8">
+  <DockPanel Margin="12,10">
+    <TextBlock x:Name="Heading" DockPanel.Dock="Top" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" LastChildFill="True">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button x:Name="Apply" Content="Apply" IsDefault="True" Click="OnApply" Padding="18,5" Margin="0,0,7,0"/>
+        <Button x:Name="Close_" Content="Cancel" IsCancel="True" Padding="18,5"/>
+      </StackPanel>
+      <TextBlock x:Name="Hint" Foreground="#555" VerticalAlignment="Center" TextWrapping="Wrap"/>
+    </DockPanel>
+    <DataGrid x:Name="Rows" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column"
+              GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E3E5E8" RowHeight="25" Background="White" BorderBrush="#D0D3D8">
+      <DataGrid.Resources>
+        <Style x:Key="Cell" TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/></Style>
+      </DataGrid.Resources>
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Fix" Binding="{Binding Action}" ElementStyle="{StaticResource Cell}" Width="130"/>
+        <DataGridTextColumn Header="Element" Binding="{Binding Element}" ElementStyle="{StaticResource Cell}" Width="*"/>
+        <DataGridTextColumn Header="Id" Binding="{Binding Id}" Width="80"/>
+        <DataGridTextColumn x:Name="Before" Header="Now" Binding="{Binding Before}" ElementStyle="{StaticResource Cell}" Width="110"/>
+        <DataGridTextColumn x:Name="After" Header="After" Binding="{Binding After}" ElementStyle="{StaticResource Cell}" Width="130"/>
+        <DataGridTextColumn x:Name="Reason" Header="Reason" Binding="{Binding Reason}" ElementStyle="{StaticResource Cell}" Width="2*"/>
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</Window>

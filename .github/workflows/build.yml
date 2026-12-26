@@ -1,0 +1,22 @@
+name: Build
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+      - run: ./build.ps1
+        shell: pwsh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SignoffBIM-installer
+          path: dist/*.msi
+          if-no-files-found: error

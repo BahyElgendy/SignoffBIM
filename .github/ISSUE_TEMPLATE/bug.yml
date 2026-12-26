@@ -1,0 +1,62 @@
+name: Report a problem
+description: Something went wrong, or a result is not right.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Other people can read this form.** Leave out client, project and personal names. Do not attach a client's model."
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "What kind of problem?"
+      options:
+        - "It reported something that is fine"
+        - "It missed a real problem"
+        - "A fix did the wrong thing"
+        - "It would not install or start"
+        - "An error or crash"
+        - "Something else"
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: "What happened, and what did you expect?"
+      description: "Include any message, word for word."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to repeat it"
+      description: "Include the rule file and the requirement."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SignoffBIM version
+      description: Shown in the title of the SignoffBIM window.
+      placeholder: 0.3.0
+    validations:
+      required: true
+  - type: input
+    id: revit
+    attributes:
+      label: Revit version and language
+      description: Shown in Revit's title bar.
+      placeholder: 2025.4, English
+    validations:
+      required: true
+  - type: dropdown
+    id: model
+    attributes:
+      label: Type of model
+      options:
+        - Ordinary file
+        - Shared model on a network or this computer
+        - Shared model, detached copy
+        - Cloud model
+        - Not sure
+    validations:
+      required: true

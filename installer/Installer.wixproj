@@ -1,0 +1,14 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <OutputName>SignoffBIM-$(Version)-Revit2025</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <AppFiles>$(MSBuildThisFileDirectory)..\src\bin\Release\</AppFiles>
+    <DefineConstants>Version=$(Version);AppFiles=$(AppFiles)</DefineConstants>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- These checks assume an all-users install; this one is for the current user only. -->
+    <SuppressIces>ICE38;ICE64;ICE91</SuppressIces>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
+</Project>

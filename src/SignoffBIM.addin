@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>SignoffBIM</Name>
+    <Assembly>SignoffBIM\SignoffBIM.dll</Assembly>
+    <AddInId>0D2B24CC-3BD2-41BF-80B4-D0ABDE3AFF4F</AddInId>
+    <FullClassName>SignoffBIM.Revit.App</FullClassName>
+    <VendorId>SignoffBIM</VendorId>
+    <VendorDescription>SignoffBIM</VendorDescription>
+  </AddIn>
+</RevitAddIns>
