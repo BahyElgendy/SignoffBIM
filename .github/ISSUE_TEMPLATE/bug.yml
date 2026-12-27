@@ -37,7 +37,7 @@ body:
     attributes:
       label: SignoffBIM version
       description: Shown in the title of the SignoffBIM window.
-      placeholder: 0.3.0
+      placeholder: 0.4.0
     validations:
       required: true
   - type: input

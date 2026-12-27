@@ -2,11 +2,11 @@
 
 Checks a Revit model against a client's BIM requirements before you submit it. Each requirement is marked PASS, FAIL or MANUAL (needs a person). PASS appears only when SignoffBIM could judge everything the requirement covers.
 
-**Status: 0.3.0 beta.** Tested only in Revit 2025.4, on Autodesk's 12 sample models. See [test results](docs/test-results.md).
+**Status: 0.4.0 beta.** Tested only in Revit 2025.4, on Autodesk's 12 sample models. See [test results](docs/test-results.md).
 
-![SignoffBIM listing which requirements a model passes and fails](docs/images/check-results.png)
+![SignoffBIM showing that a model is not ready, with the failed requirements first](docs/images/check-results.png)
 
-- **Check** against a client's rules or your office standard, then zoom to each problem.
+- **Check** against a client's rules or your office standard, then zoom to each problem. What needs work comes first.
 - **Fix** duplicate or missing marks, unpinned links, levels and grids, and missing view templates. You see every change before it is made and the reason for each one skipped. One Undo reverses the batch.
 - **Report** the results and a log of fixes to Excel.
 - **Private:** SignoffBIM has no network code and collects nothing. See [Privacy](PRIVACY.md).
@@ -22,12 +22,12 @@ Three rule files are included: an example office standard, UMass Chan final subm
 1. Download `SignoffBIM-<version>-Revit2025.msi` from [Releases](../../releases).
 2. Close Revit and run it. No administrator rights are needed. The installer is not signed, so Windows may warn about an unknown publisher.
 3. Start Revit 2025. It also warns that the add-in is unsigned; choose whether to load it.
-4. Open a project, then **SignoffBIM > Check Model**. This is a beta, so try it on a copy first.
+4. Open a project, then **Add-Ins > SignoffBIM > Check Model**. The arrow below the button has **Help**, which works without the internet. This is a beta, so try it on a copy first.
 
 To update, close Revit and run the newer installer. If you edited a supplied rule file, also read the [changes](CHANGELOG.md): your copy is kept, so it does not get corrections. To remove, use Windows Settings > Apps.
 
 ## Rules
-**Edit rules** makes your own copy in `%APPDATA%\SignoffBIM\Rules` and opens it. Your copy is used instead of the supplied one, and updates or removal never touch it. To use the supplied rules again, delete your copy. **New rules...** starts a file for another client. The [rule file guide](docs/rule-files.md) explains every check. If a file has a mistake, SignoffBIM checks nothing and lists the first 10 mistakes with their line numbers.
+In the window, **Rules > Edit rules** makes your own copy in `%APPDATA%\SignoffBIM\Rules` and opens it. Your copy is used instead of the supplied one, and updates or removal never touch it. To use the supplied rules again, delete your copy. **Rules > New rules...** starts a file for another client. **Rule Files**, under the arrow in Revit, opens the folder. The [rule file guide](docs/rule-files.md) explains every check. If a file has a mistake, SignoffBIM checks nothing and lists the first 10 mistakes with their line numbers.
 
 The supplied client rules are unofficial readings of published documents. The client's own documents always decide.
 

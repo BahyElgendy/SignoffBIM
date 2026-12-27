@@ -1,4 +1,4 @@
-# Test results: SignoffBIM 0.3.0
+# Test results: SignoffBIM 0.4.0
 
 Run on 27 December 2026 in Revit 2025.4 (English), on temporary copies of the sample models Autodesk supplies and on small models made by the tests. You can [run the same tests](../README.md#test-inside-revit).
 
@@ -18,9 +18,11 @@ Run on 27 December 2026 in Revit 2025.4 (English), on temporary copies of the sa
 | Shared model, out of date | One element changed and one deleted in the central model | Both skipped with the reason, the rest fixed |
 | Shared model, detached | Fixing before and after saving the detached copy, with and without worksets | All fixed |
 | Many findings | 5,000 added columns, 5,095 findings | Checked in 0.6 seconds, fixed together in about 6 seconds |
+| Panel in Revit | The panel on the Add-Ins tab, its buttons, Help and Rule Files with no model open, icons in both themes | All worked |
+| Look | Both themes, changing the theme while the window is open, the smallest window size, ticking and the count of fixes, a list of 5,000 findings | Results and ticks were kept, every column fitted, and the count was right |
 | Window | Check, list of changes, cancel, apply, skipped fixes, one Undo, a rule file that breaks or disappears, a list of 5,000 changes, closing while Revit is busy | All worked as the README describes |
 | Sample models | 12 models (English, German and Japanese), each with 3 rule files | All checks finished. No model changed |
-| Installer | Installing over SubmitCheck 0.1.2 and 0.2.0, installing an older version over it, removing | Replaced SubmitCheck, with one entry in Windows. The older version was refused. Nothing left in Revit's add-ins folder after removal, and the user's own rule file was kept |
+| Installer | Installing over 0.3.0 and over SubmitCheck 0.1.2, installing an older version over it, removing | Replaced the older version, with one entry in Windows that shows the icon. The older version was refused. Nothing left in Revit's add-ins folder after removal, and the user's own rule file was kept |
 
 ## From an older version
 - **Two users:** in 0.1.1, one user held 2 elements while another applied 6 fixes. The 2 were skipped as "in use by" that user, and the other 4 were fixed. This was on one computer, with two user names in turn. It was not repeated since, and other parts of applying fixes have changed.
@@ -32,6 +34,7 @@ Run on 27 December 2026 in Revit 2025.4 (English), on temporary copies of the sa
 - Links beside elements that another user has reserved. SignoffBIM is written to show MANUAL, but this needs two user names.
 - Levels and grids that monitor only their own model, linked point clouds and coordination models, because the tests cannot make them.
 - Walkthrough views, because the tests cannot make one.
-- Clicking through the installer screens. Installing, updating and removing were tested without them.
+- Windows high contrast mode, or a screen reader.
+- Clicking through all the installer screens. Only the first one was looked at. Installing, updating and removing were tested without them.
 
 The findings in the sample models were not each checked by hand. The sample test shows that checking finishes and changes nothing, not that every finding is right.

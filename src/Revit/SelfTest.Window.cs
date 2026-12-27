@@ -69,6 +69,7 @@ public sealed partial class SelfTest
 
             await Until(() => office.Detail.Text.Length > 0);
             office.Requirements.SelectedItem = office.Requirements.Items.Cast<CheckResult>().Single(r => r.Title == "Links are pinned");
+            for (int i = 0; i < 3; i++) await Wait(); // the lists fit their columns a moment later
             Picture(office, "check-results");
             Check("window: supplied rules are not called the user's own", Info(office) is { RuleFile: "Office standard", IsUsersFile: false } && !office.Source.Text.EndsWith("(your own rule file)"), office.Source.Text);
             office.Close();
@@ -132,10 +133,11 @@ public sealed partial class SelfTest
         // Look at the list, then cancel.
         Tick("Same marks"); Tick("Pins");
         int ticked = Results().SelectMany(r => r.Issues).Count(i => i.Selected), rows = 0;
-        WhenChanges(w => { rows = w.Rows.Items.Count; Picture(w, "fix-preview"); Press(w, "Cancel"); });
+        string asked = "";
+        WhenChanges(w => { rows = w.Rows.Items.Count; asked = w.Heading.Text; Picture(w, "fix-preview"); Press(w, "Cancel"); });
         Press(window.Review);
         await Answered();
-        Check("window: every ticked change is listed", ticked > 8 && rows == ticked, $"{rows} of {ticked}");
+        Check("window: every ticked change is listed", ticked > 8 && rows == ticked && asked == $"Make {ticked} changes?", $"{rows} of {ticked}, {asked}");
         Check("window: Cancel changes nothing", Logged().Count == 0 && Marks(doc, columns).Distinct().Count() == 1);
 
         // The user confirms fixes for one model while a check of a copy with the same elements is waiting.

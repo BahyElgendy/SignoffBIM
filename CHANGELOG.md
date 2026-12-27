@@ -1,5 +1,24 @@
 # Changes
 
+## 0.4.0 beta (27 December 2026)
+SignoffBIM has a new look and a new place in Revit. The checks, fixes and rule files work as in 0.3.0.
+
+**In Revit**
+- **Check Model** is now in the SignoffBIM panel on the **Add-Ins** tab. SignoffBIM no longer has a tab of its own.
+- The arrow below it opens your **Rule Files** folder, **Help**, and **About SignoffBIM**. Help is installed with SignoffBIM and works without the internet. F1 on a SignoffBIM button opens it too.
+
+**Window**
+- The overall result comes first: **Not ready**, **To confirm** or **Passed**. It is green only when every requirement was judged and passed.
+- What failed is listed first, then what a person must confirm. The Excel report keeps the order of the rule file.
+- **Review fixes...** replaces **Apply ticked fixes...** and shows how many fixes are ticked in all requirements. **Clear** unticks them all. You still see every change before it is made.
+- One box ticks or unticks all findings shown.
+- **Edit rules** and **New rules...** are now under **Rules**.
+- Follows Revit's light or dark theme.
+- Everything can be done with the keyboard. The space bar ticks a finding and Enter zooms to it.
+
+**Installer**
+- Shows the SignoffBIM icon, also in the list of installed apps in Windows.
+
 ## 0.3.0 beta (27 December 2026)
 SubmitCheck is now called **SignoffBIM**. The checks, fixes and rule files work as in 0.2.0.
 

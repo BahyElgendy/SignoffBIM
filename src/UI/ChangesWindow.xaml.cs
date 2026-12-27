@@ -23,7 +23,7 @@ public partial class ChangesWindow : Window
 
     public static bool Confirm(Window owner, IReadOnlyCollection<Issue> ticked)
     {
-        var window = new ChangesWindow(owner, $"Make {ticked.Count} change(s)?", "One Undo in Revit reverses them all.",
+        var window = new ChangesWindow(owner, ticked.Count == 1 ? "Make 1 change?" : $"Make {ticked.Count} changes?", "One Undo in Revit reverses them all.",
             ticked.Select(i => new Row(Report.ActionName(i.Fix), $"{i.Category}: {i.Element}", i.ElementId, Shown(i.Current), i.Proposed, "")));
         window.Reason.Visibility = Visibility.Collapsed;
         return window.ShowDialog() == true;
