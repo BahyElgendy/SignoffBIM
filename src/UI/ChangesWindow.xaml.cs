@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
+using System.Windows.Input;
 using SignoffBIM.Core;
 
 namespace SignoffBIM.UI;
@@ -13,6 +14,7 @@ public partial class ChangesWindow : Window
     private ChangesWindow(Window owner, string heading, string hint, IEnumerable<Row> rows)
     {
         InitializeComponent();
+        Look.Apply(this);
         Owner = owner;
         Heading.Text = heading;
         Hint.Text = hint;
@@ -39,5 +41,6 @@ public partial class ChangesWindow : Window
 
     private static string Shown(string value) => value.Trim().Length == 0 ? "(empty)" : value;
 
+    private void OnKey(object sender, KeyEventArgs e) => Keys.TabOut(e, Apply.IsVisible ? Apply : Close_, Close_);
     private void OnApply(object sender, RoutedEventArgs e) => DialogResult = true;
 }

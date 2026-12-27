@@ -25,12 +25,15 @@ public partial class QaWindow : Window
     private Document? _doc;
     private CheckInfo? _info;
     private string _checked = "";
-    private bool _fixing;
+    private bool _fixing, _ticking;
+    private const string Next = "You will see every change before it is made.";
     private readonly System.Collections.ObjectModel.ObservableCollection<string> _names = new();
 
     public QaWindow(RevitBridge bridge, RuleLibrary rules)
     {
         InitializeComponent();
+        Look.Apply(this);
+        Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         _rules = rules;
         _bridge = bridge;
         _bridge.ShowError = message => MessageBox.Show(this, message, "SignoffBIM", MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -79,8 +82,9 @@ public partial class QaWindow : Window
         _info = null;
         Requirements.ItemsSource = Issues.ItemsSource = null;
         Heading.Text = "Not checked";
-        Source.Text = Status.Text = "";
-        Source.ToolTip = null;
+        Heading.SetResourceReference(TextBlock.ForegroundProperty, "Text");
+        Detail.Text = Source.Text = Status.Text = "";
+        ShowTicks();
 
         if (Profiles.SelectedItem is not string chosen)
         {
@@ -106,23 +110,40 @@ public partial class QaWindow : Window
         _results = new Scanner(doc, profile).Run();
         _info = new CheckInfo(doc.Title, DateTime.Now, profile.Name, profile.Source, chosen, usersFile, App.Version);
 
-        Heading.Text = $"{_info.Model}  -  {CheckResult.Verdict(_results)}";
-        Source.Text = usersFile ? $"{_info.Source} (your own rule file)" : _info.Source;
-        Source.ToolTip = _info.Source;
+        (Heading.Text, string colour) = CheckResult.OverallOf(_results) switch
+        {
+            Overall.NotReady => ("Not ready", "Fail"),
+            Overall.Passed => ("Passed", "Pass"),
+            _ => ("To confirm", "Manual")
+        };
+        Heading.SetResourceReference(TextBlock.ForegroundProperty, colour);
+        Detail.Text = CheckResult.Counts(_results);
+        Source.Text = $"{_info.Model}. {_info.Source}{(usersFile ? " (your own rule file)" : "")}";
+        foreach (Issue i in _results.SelectMany(r => r.Issues).Where(i => i.CanFix)) i.PropertyChanged += (_, _) => { if (!_ticking) ShowTicks(); };
         _checked = $"Checked in {timer.Elapsed.TotalSeconds:0.0} s. Select a requirement to see what was found. Double-click a finding to zoom to it.";
         Status.Text = _checked;
-        Requirements.ItemsSource = _results;
-        Requirements.SelectedItem = _results.FirstOrDefault(r => r.Title == keep) ?? _results.FirstOrDefault(r => r.Status == "FAIL") ?? _results.FirstOrDefault();
+        List<CheckResult> rows = CheckResult.WorkFirst(_results); // the report keeps the order of the rule file
+        Requirements.ItemsSource = rows;
+        Requirements.SelectedItem = rows.FirstOrDefault(r => r.Title == keep) ?? rows.FirstOrDefault();
         if (_rules.Problem.Length > 0) Status.Text = _rules.Problem;
     }
 
     private void OnRequirement(object sender, SelectionChangedEventArgs e)
     {
-        if (Requirements.SelectedItem is not CheckResult r) { Issues.ItemsSource = null; return; }
+        if (Requirements.SelectedItem is not CheckResult r)
+        {
+            Issues.ItemsSource = null;
+            Chosen.Text = Nothing.Text = "";
+            ShowTicks();
+            return;
+        }
         var view = new ListCollectionView(r.Issues);
         if (r.Issues.Any(i => i.Group.Length > 0)) view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(Issue.Group)));
         Issues.ItemsSource = view;
-        Status.Text = r.IsManual ? "This one needs a person. " + r.Note : r.Note.Length > 0 ? "Note: " + r.Note : _checked;
+        Chosen.Text = r.Title;
+        Nothing.Text = r.Issues.Count > 0 ? "" : r.IsManual ? "Nothing to list. Confirm this one by hand." : "Nothing was found.";
+        ShowTicks();
+        Status.Text = r.IsManual ? "This one needs a person. " + r.Note : r.Note.Length > 0 ? "Note: " + r.Note : Review.IsEnabled ? Next : _checked;
     }
 
     /// <summary>Stops results from one model being applied to another.</summary>
@@ -184,7 +205,7 @@ public partial class QaWindow : Window
     {
         if (_fixing) { Status.Text = "The last fixes are still waiting for Revit. Finish or cancel the command that is open there, or close this window to cancel the fixes."; return; }
         List<Issue> ticked = _results.SelectMany(r => r.Issues).Where(i => i.Selected).ToList();
-        if (ticked.Count == 0) { Status.Text = "Tick at least one row in the Fix column first."; return; }
+        if (ticked.Count == 0) return; // the button is off
         CheckInfo? shown = _info;
         if (!ChangesWindow.Confirm(this, ticked)) return;
 
@@ -243,8 +264,63 @@ public partial class QaWindow : Window
         // Ignore double-clicks on headers, scroll bars and the Fix tick box.
         if (e.OriginalSource is FrameworkElement { DataContext: Issue issue } and (TextBlock or Border)) ZoomTo(issue);
     }
-    private void OnTickAll(object sender, RoutedEventArgs e) { foreach (Issue i in Issues.Items.OfType<Issue>()) i.Selected = true; }
-    private void OnUntickAll(object sender, RoutedEventArgs e) { foreach (Issue i in _results.SelectMany(r => r.Issues)) i.Selected = false; }
+
+    private void OnTickShown(object sender, RoutedEventArgs e)
+    {
+        List<Issue> shown = Issues.Items.OfType<Issue>().Where(i => i.CanFix).ToList();
+        Tick(shown, shown.Any(i => !i.Selected));
+    }
+
+    private void OnClear(object sender, RoutedEventArgs e)
+    {
+        bool byKey = Clear.IsKeyboardFocused; // the link is about to go
+        Tick(_results.SelectMany(r => r.Issues), false);
+        if (byKey) ExportReport.Focus();
+    }
+
+    private void Tick(IEnumerable<Issue> issues, bool on)
+    {
+        _ticking = true; // count once, not for each of thousands
+        try { foreach (Issue i in issues) i.Selected = on; }
+        finally { _ticking = false; }
+        ShowTicks();
+    }
+
+    /// <summary>The main button counts every requirement. The box in the heading is only about the findings shown.</summary>
+    private void ShowTicks()
+    {
+        int all = _results.SelectMany(r => r.Issues).Count(i => i.Selected);
+        Review.Content = all switch { 0 => "Review fixes...", 1 => "Review 1 fix...", _ => $"Review {all} fixes..." };
+        Review.IsEnabled = all > 0;
+        Review.ToolTip = all > 0 ? Next : "Tick at least one finding first.";
+        Clear.Visibility = all > 0 ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+        if (Status.Text == (all > 0 ? _checked : Next)) Status.Text = all > 0 ? Next : _checked;
+
+        List<Issue> shown = (Requirements.SelectedItem as CheckResult)?.Issues.Where(i => i.CanFix).ToList() ?? new();
+        int ticked = shown.Count(i => i.Selected);
+        TickShown.IsEnabled = shown.Count > 0;
+        TickShown.IsChecked = ticked == 0 ? false : ticked == shown.Count ? true : null;
+    }
+
+    private void OnRequirementKey(object sender, KeyEventArgs e) => Keys.TabOut(e, Again, Zoom);
+
+    private void OnIssueKey(object sender, KeyEventArgs e)
+    {
+        UIElement rows = Issues.Items.Count > 0 ? Issues : ExportReport;
+        if (TickShown.IsKeyboardFocused) { Keys.TabOut(e, Zoom, rows); return; }
+        if (Keys.TabOut(e, TickShown.IsEnabled ? TickShown : Zoom, ExportReport) || e.OriginalSource is not DataGridCell { DataContext: Issue issue }) return;
+        if (e.Key == Key.Space) issue.Selected = !issue.Selected;
+        else if (e.Key == Key.Enter) ZoomTo(issue);
+        else return;
+        e.Handled = true;
+    }
+
+    private void OnRulesMenu(object sender, RoutedEventArgs e)
+    {
+        Rules.ContextMenu.PlacementTarget = Rules;
+        Rules.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        Rules.ContextMenu.IsOpen = true;
+    }
     private void OnProfilesOpened(object? sender, EventArgs e) => RefreshNames();
 
     private void OnNewRules(object sender, RoutedEventArgs e)

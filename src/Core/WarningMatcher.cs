@@ -55,7 +55,7 @@ public sealed class WarningMatcher
         return new InvalidDataException(
             $"Nothing was checked, because '{_rules.FileName}' has a pattern that takes too long:\n\n"
             + $"Line {_requirement.MatchLines.ElementAtOrDefault(i)}: \"{_requirement.Match[i]}\" in '{_requirement.Title}'. Use plain words instead.\n\n"
-            + "Choose Edit rules, correct and save the file, then choose Check again.");
+            + "Choose Rules > Edit rules, correct and save the file, then choose Check again.");
     }
 
     /// <summary>Quote styles vary between messages, so they are made the same in both.</summary>

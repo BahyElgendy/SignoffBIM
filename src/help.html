@@ -34,11 +34,12 @@ th { color: var(--muted); font-size: 14px; }
 <ol>
 <li>Open a project and choose <b>Add-Ins &gt; SignoffBIM &gt; Check Model</b>.</li>
 <li>Under <b>Check against</b>, choose the client or your office standard.</li>
-<li>Select a requirement to see what was found. Double-click a finding to zoom to it.</li>
+<li>Select a requirement to see what was found. Double-click a finding, or choose <b>Zoom to element</b>, to see it in the model.</li>
 </ol>
 <p>Checking never changes the model. Correct the problems, then choose <b>Check again</b>.</p>
 
 <h2 id="results">What the results mean</h2>
+<p>The heading shows the overall result. <b>Not ready</b> means that something failed. <b>To confirm</b> means that nothing failed, but a person still has to confirm something. <b>Passed</b> means that everything was checked and is fine. What needs work comes first in the list.</p>
 <ul>
 <li><b>PASS:</b> everything the requirement covers was checked, and it is fine.</li>
 <li><b>FAIL:</b> there is something to correct.</li>
@@ -47,11 +48,12 @@ th { color: var(--muted); font-size: 14px; }
 
 <h2 id="fix">Fix problems</h2>
 <ol>
-<li>Tick the findings to fix. Only the ones SignoffBIM can fix safely have an active tick box.</li>
-<li>Choose <b>Apply ticked fixes...</b>. You see every change before it is made.</li>
+<li>Tick the findings to fix. Only the ones SignoffBIM can fix safely have an active tick box. The box in the heading ticks or unticks all that are shown.</li>
+<li>Choose <b>Review fixes...</b>. The button shows how many are ticked in all requirements, and <b>Clear</b> unticks them all. You see every change before it is made.</li>
 <li>Choose <b>Apply</b>. If a fix is skipped, you see why.</li>
 </ol>
 <p>One Undo in Revit reverses them all. In a shared model, the fixed elements stay reserved for you until you synchronize.</p>
+<p>With the keyboard: Tab moves between the lists and buttons, the arrow keys choose a row, the space bar ticks it and Enter zooms to it.</p>
 
 <h2 id="report">Export a report</h2>
 <p><b>Export report...</b> checks the model again and saves an Excel file with the results and the fixes you made. It can contain names from your model and of colleagues, so read it before you share it.</p>
@@ -59,8 +61,8 @@ th { color: var(--muted); font-size: 14px; }
 <h2 id="rules">Rule files</h2>
 <p>A rule file lists what a client asks for. You do not need to program.</p>
 <ul>
-<li><b>New rules...</b> starts a file for another client. It opens in Notepad with an example of every check to copy or change.</li>
-<li><b>Edit rules</b> opens your own copy of the file you are using. Your copy is then used instead of the supplied one.</li>
+<li><b>Rules &gt; New rules...</b> starts a file for another client. It opens in Notepad with an example of every check to copy or change.</li>
+<li><b>Rules &gt; Edit rules</b> opens your own copy of the file you are using. Your copy is then used instead of the supplied one.</li>
 <li><b>Add-Ins &gt; SignoffBIM &gt; Rule Files</b> opens the folder with your own files. The button is under the small arrow of the panel. To share a file, send it to a colleague to put in the same folder on their computer. To use the supplied rules again, delete your copy.</li>
 </ul>
 <p>If a file has a mistake, nothing is checked and SignoffBIM names the line to correct. Test a new file on a model where you already know the answers.</p>

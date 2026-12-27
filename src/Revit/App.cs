@@ -29,6 +29,7 @@ public sealed class App : IExternalApplication
     public Result OnStartup(UIControlledApplication app)
     {
         _ribbon = new Ribbon(app);
+        Look.Dark = UIThemeManager.CurrentTheme == UITheme.Dark;
         app.ThemeChanged += OnThemeChanged;
 #if DEMO_TOOL
         var bridge = new RevitBridge(); // models can only be shown on screen from here, not from an event
@@ -43,7 +44,11 @@ public sealed class App : IExternalApplication
         return Result.Succeeded;
     }
 
-    private void OnThemeChanged(object? sender, ThemeChangedEventArgs e) => _ribbon?.Paint();
+    private void OnThemeChanged(object? sender, ThemeChangedEventArgs e)
+    {
+        _ribbon?.Paint();
+        Look.Dark = UIThemeManager.CurrentTheme == UITheme.Dark;
+    }
 }
 
 [Transaction(TransactionMode.Manual)]

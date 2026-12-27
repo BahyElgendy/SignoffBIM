@@ -217,6 +217,15 @@ Check("100 warnings fail it", Make(CheckKind.Warnings, 100, 99).Status == "FAIL"
 Check("yes/no check reads as words", Make(CheckKind.View3dNamed, 1, 0).Found == "No" && Make(CheckKind.View3dNamed, 0, 0).Found == "Yes");
 Check("manual is never a pass", Make(CheckKind.Manual, 0, 0).Status == "MANUAL");
 Check("verdict counts fails and manual items", CheckResult.Verdict(new[] { Make(CheckKind.Warnings, 1, 0), Make(CheckKind.Groups, 0, 0), Make(CheckKind.Manual, 0, 0) }) == "NOT READY: 1 of 2 automatic checks failed, 1 to confirm by hand");
+Check("the heading is green only when everything was judged and passed",
+    CheckResult.OverallOf(new[] { Make(CheckKind.Groups, 0, 0), Make(CheckKind.Warnings, 5, 9) }) == Overall.Passed
+    && CheckResult.OverallOf(new[] { Make(CheckKind.Groups, 0, 0), Make(CheckKind.Manual, 0, 0) }) == Overall.ToConfirm
+    && CheckResult.OverallOf(new[] { Make(CheckKind.Groups, 0, 0), unsure }) == Overall.ToConfirm
+    && CheckResult.OverallOf(new[] { Make(CheckKind.Manual, 0, 0) }) == Overall.ToConfirm
+    && CheckResult.OverallOf(Array.Empty<CheckResult>()) == Overall.ToConfirm
+    && CheckResult.OverallOf(new[] { Make(CheckKind.Warnings, 1, 0), Make(CheckKind.Manual, 0, 0) }) == Overall.NotReady);
+CheckResult[] mixed = { Make(CheckKind.Groups, 0, 0), Make(CheckKind.Manual, 0, 0), Make(CheckKind.Warnings, 1, 0), Make(CheckKind.Worksharing, 1, 0) };
+Check("what needs work is listed first, otherwise in the order of the rule file", CheckResult.WorkFirst(mixed).SequenceEqual(new[] { mixed[2], mixed[3], mixed[1], mixed[0] }));
 Check("clean verdict still lists manual items", CheckResult.Verdict(new[] { Make(CheckKind.Groups, 0, 0), Make(CheckKind.Manual, 0, 0) }) == "All 1 automatic checks passed, 1 to confirm by hand");
 
 CheckResult Judge(int count, int max, string notJudged = "", bool partlyChecked = false) => new()

@@ -1,5 +1,5 @@
 {
-  // Edit, save, then press Check again. Choose New rules... to add another client.
+  // Edit, save, then press Check again. Choose Rules > New rules... to add another client.
   "name": "Office standard (example)",
   "source": "Example rules. Replace with your own office standard.",
   "placeholderValues": [ "Author", "Checker", "Designer", "Approver", "TBC", "-" ],

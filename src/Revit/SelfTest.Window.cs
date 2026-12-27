@@ -6,6 +6,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Autodesk.Revit.DB;
@@ -33,6 +35,7 @@ public sealed partial class SelfTest
     private async void WindowChecks()
     {
         RevitBridge? lastBridge = null;
+        Action putThemeBack = KeepTheme();
         try
         {
             string file = Path.Combine(_folder, "Sample model.rvt"), rules = Path.Combine(_folder, "window-rules");
@@ -64,7 +67,7 @@ public sealed partial class SelfTest
             window.Show();
             bridge.Run(_ => _app.FailuresProcessing += OnFailures); // the other tests have stopped listening by now
 
-            await Until(() => office.Heading.Text.Contains("READY"));
+            await Until(() => office.Detail.Text.Length > 0);
             office.Requirements.SelectedItem = office.Requirements.Items.Cast<CheckResult>().Single(r => r.Title == "Links are pinned");
             Picture(office, "check-results");
             Check("window: supplied rules are not called the user's own", Info(office) is { RuleFile: "Office standard", IsUsersFile: false } && !office.Source.Text.EndsWith("(your own rule file)"), office.Source.Text);
@@ -77,6 +80,7 @@ public sealed partial class SelfTest
         catch (Exception ex) { Check("window: ran to the end", false, $"{ex.GetType().Name}: {ex.Message} {ex.StackTrace}"); }
         finally
         {
+            lastBridge?.Run(_ => putThemeBack());
             lastBridge?.Run(_ => _app.FailuresProcessing -= OnFailures); // from here on a person answers Revit's messages
             Log("WINDOW DONE");
         }
@@ -90,10 +94,10 @@ public sealed partial class SelfTest
         List<CheckResult> Results() => ((IEnumerable<CheckResult>?)window.Requirements.ItemsSource)?.ToList() ?? new();
         List<FixResult> Logged() => (List<FixResult>)typeof(QaWindow).GetField("_log", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(window)!;
         async Task Answered() { bool done = false; bridge.Run(_ => done = true); await Until(() => done); }
-        void Tick(string title) { window.Requirements.SelectedItem = Results().Single(r => r.Title == title); Press(window, "Tick all fixable shown"); }
+        void Tick(string title) { window.Requirements.SelectedItem = Results().Single(r => r.Title == title); Press(window.TickShown); }
 
         await Answered();
-        Check("window: first check", window.Heading.Text.Contains("NOT READY") && Results().Count == 6, window.Heading.Text);
+        Check("window: first check", window.Heading.Text == "Not ready" && window.Detail.Text.EndsWith("automatic checks failed, 1 to confirm by hand") && Results().Count == 6, window.Detail.Text);
         Picture(window, "1-window");
         Check("window: the report will name the user's own rule file", Info(window) is { RuleFile: "First", IsUsersFile: true } info && info.Version == App.Version && window.Source.Text.EndsWith("(your own rule file)"), window.Source.Text);
         window.Requirements.SelectedItem = Results().Single(r => r.Title == "By hand");
@@ -123,11 +127,13 @@ public sealed partial class SelfTest
         await Answered();
         Check("window: an empty elevation tag is selected", selected.Length == 1 && selected[0] == emptyTag.Value, window.Status.Text);
 
+        await Looks(window, bridge, Results, Tick, Answered);
+
         // Look at the list, then cancel.
         Tick("Same marks"); Tick("Pins");
         int ticked = Results().SelectMany(r => r.Issues).Count(i => i.Selected), rows = 0;
         WhenChanges(w => { rows = w.Rows.Items.Count; Picture(w, "fix-preview"); Press(w, "Cancel"); });
-        Press(window, "Apply ticked fixes...");
+        Press(window.Review);
         await Answered();
         Check("window: every ticked change is listed", ticked > 8 && rows == ticked, $"{rows} of {ticked}");
         Check("window: Cancel changes nothing", Logged().Count == 0 && Marks(doc, columns).Distinct().Count() == 1);
@@ -137,7 +143,7 @@ public sealed partial class SelfTest
         bridge.Run(app => app.OpenAndActivateDocument(copy));
         Press(window, "Check again");
         WhenChanges(w => Press(w, "Apply"));
-        Press(window, "Apply ticked fixes...");
+        Press(window.Review);
         await Answered();
         Document other = _app.Documents.Cast<Document>().Single(d => d.PathName == copy);
         Check("window: fixes chosen for one model never reach its copy", _said.Contains("checked again in the meantime") && columnsMarked(other) == 6 && columnsMarked(doc) == 6 && Logged().Count == 0 && Info(window)!.Model.StartsWith("Copy"), $"{_said} / {Info(window)?.Model}");
@@ -152,8 +158,8 @@ public sealed partial class SelfTest
         await Answered();
         string again = "", reason = "", tip = "";
         WhenChanges(w => Press(w, "Apply"));
-        Press(window, "Apply ticked fixes...");
-        Press(window, "Apply ticked fixes...");
+        Press(window.Review);
+        Press(window.Review);
         again = window.Status.Text;
         WhenChanges(w => { reason = string.Join("; ", w.Rows.Items.Cast<ChangesWindow.Row>().Select(r => r.Reason)); tip = Cells(w).FirstOrDefault(c => c.Text.StartsWith("Skipped"))?.ToolTip as string ?? ""; Picture(w, "3-skipped"); Press(w, "Close"); });
         await Answered();
@@ -180,7 +186,7 @@ public sealed partial class SelfTest
         Check("window: one Undo reverses the batch, and the log says so", Logged().Count(r => r.Outcome == FixResult.Reverted) == ticked - 1, Summary(Logged()));
         Tick("Same marks"); Tick("Pins");
         WhenChanges(w => Press(w, "Apply"));
-        Press(window, "Apply ticked fixes...");
+        Press(window.Review);
         await Answered();
         Check("window: fixed again, logged once", Logged().Where(r => r.IsFixed).Select(r => (r.ElementId, r.Kind)).ToList() is var made && made.Count == ticked - 1 && made.Distinct().Count() == made.Count, Summary(Logged()));
 
@@ -189,7 +195,7 @@ public sealed partial class SelfTest
         int empty = Results().SelectMany(r => r.Issues).Count(i => i.Selected);
         File.WriteAllText(rules, "{ broken");
         WhenChanges(w => Press(w, "Apply"));
-        Press(window, "Apply ticked fixes...");
+        Press(window.Review);
         await Answered();
         Check("window: fixes are reported although the check failed", empty > 0 && _said.StartsWith($"{empty} fixed") && _said.Contains("did not run") && window.Status.Text.StartsWith($"{empty} fixed"), $"{empty}: {_said}");
         Check("window: no old results", Results().Count == 0 && window.Heading.Text == "Not checked");
@@ -211,7 +217,7 @@ public sealed partial class SelfTest
         Check("window: a deleted rule file clears the results", _said.Contains("no longer exists") && Results().Count == 0 && window.Heading.Text == "Not checked" && window.Status.Text.StartsWith("Choose"), $"{_said} / {window.Status.Text}");
         window.Profiles.SelectedItem = "Manual";
         await Answered();
-        Check("window: only manual requirements", window.Heading.Text.EndsWith("Nothing was checked automatically, 1 to confirm by hand"), window.Heading.Text);
+        Check("window: only manual requirements", window.Heading.Text == "To confirm" && window.Detail.Text == "Nothing was checked automatically, 1 to confirm by hand", window.Detail.Text);
 
         // Every one of 5,000 changes can be reached.
         var many = Enumerable.Range(1, 5000).Select(i => new Issue { Category = "Column", Element = $"C{i}", Detail = "", ElementId = i, Fix = FixKind.SetMark, Proposed = $"T-{i}" }).ToList();
@@ -232,6 +238,80 @@ public sealed partial class SelfTest
         await Task.Delay(1500);
         Check("window: closing cancels waiting work without an error", _said == "", _said);
     }
+
+    /// <summary>Ticks, their count, the space bar, both themes and the smallest size. Leaves nothing ticked.</summary>
+    private async Task Looks(QaWindow window, RevitBridge bridge, Func<List<CheckResult>> results, Action<string> tick, Func<Task> answered)
+    {
+        int Ticked() => results().SelectMany(r => r.Issues).Count(i => i.Selected);
+        string Main() => (string)window.Review.Content;
+        List<string> order = results().Select(r => r.Status).ToList();
+        Check("window: what failed comes first, what passed last", order.SequenceEqual(order.OrderBy(o => Array.IndexOf(new[] { "FAIL", "MANUAL", "PASS" }, o))), string.Join(" ", order));
+        Check("window: nothing is ticked after a check", Ticked() == 0 && !window.Review.IsEnabled && !window.Clear.IsVisible && window.TickShown.IsChecked == false, Main());
+
+        tick("Same marks");
+        int marks = Ticked();
+        tick("Pins");
+        int both = Ticked();
+        Check("window: the main button counts every requirement", marks > 0 && both > marks && Main() == $"Review {both} fixes..." && window.Review.IsEnabled && window.TickShown.IsChecked == true, Main());
+        Check("window: it says what comes next", window.Status.Text == "You will see every change before it is made.", window.Status.Text);
+        window.Issues.UpdateLayout();
+        var pin = (Issue)window.Issues.Items[0];
+        void Space() => Descend(window.Issues.ItemContainerGenerator.ContainerFromItem(pin)).OfType<DataGridCell>().First()
+            .RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(window)!, 0, Key.Space) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+        var firstRow = (FrameworkElement)window.Issues.ItemContainerGenerator.ContainerFromItem(pin);
+        object? Under(double y) => (window.InputHitTest(firstRow.TranslatePoint(new System.Windows.Point(60, y), window)) as FrameworkElement)?.DataContext;
+        Check("window: the mouse reaches all of the first finding", new[] { 4.0, 10, 15, 20, 26 }.All(y => ReferenceEquals(Under(y), pin)));
+        Space();
+        Check("window: the space bar unticks a finding, and the heading shows that some are ticked", !pin.Selected && window.TickShown.IsChecked == null && Main() == $"Review {both - 1} fixes...", Main());
+        Press(window.TickShown);
+        Check("window: the heading box then ticks the rest", pin.Selected && Ticked() == both && window.TickShown.IsChecked == true, Main());
+        window.Requirements.SelectedItem = results().Single(r => r.Title == "Families");
+        Check("window: a requirement without fixes keeps the count", Main() == $"Review {both} fixes..." && !window.TickShown.IsEnabled && window.TickShown.IsChecked == false, Main());
+
+        window.Requirements.SelectedItem = results().Single(r => r.Title == "Same marks");
+        List<CheckResult> before = results();
+        foreach (UITheme theme in new[] { UITheme.Dark, UITheme.Light })
+        {
+            bridge.Run(_ => UIThemeManager.CurrentTheme = theme);
+            await answered();
+            string wanted = theme == UITheme.Dark ? "#FF2B3138" : "#FFF6F7F8";
+            Check($"window: an open window follows the {theme} theme and keeps its results and ticks", window.Background.ToString() == wanted && results().SequenceEqual(before) && Ticked() == both, window.Background.ToString());
+            Picture(window, $"look-{theme}");
+            (double width, double height) = (window.Width, window.Height);
+            (window.Width, window.Height) = (window.MinWidth, window.MinHeight);
+            for (int i = 0; i < 3; i++) await Wait(); // the lists fit their columns a moment later
+            Picture(window, $"look-{theme}-smallest");
+            Check($"window: every column fits at the smallest size ({theme})", new[] { window.Requirements, window.Issues }.All(g => g.Columns.Sum(c => c.ActualWidth) <= g.ActualWidth));
+            FrameworkElement[] row = { window.StatusBox, window.ExportReport, window.Clear, window.Review };
+            double[] edges = row.SelectMany(e => new[] { e.TranslatePoint(new System.Windows.Point(0, 0), window).X, e.TranslatePoint(new System.Windows.Point(e.ActualWidth, 0), window).X }).ToArray();
+            double top = window.Heading.TranslatePoint(new System.Windows.Point(0, 0), window).X + window.Detail.ActualWidth, chooser = window.Profiles.TranslatePoint(new System.Windows.Point(0, 0), window).X;
+            Check($"window: nothing overlaps at the smallest size ({theme})", edges.SequenceEqual(edges.OrderBy(e => e)) && edges[^1] <= window.ActualWidth && top < chooser && window.Requirements.ActualHeight > 90 && window.Issues.ActualHeight > 60, string.Join(" ", edges.Select(e => $"{e:0}")));
+            (window.Width, window.Height) = (width, height);
+            for (int i = 0; i < 3; i++) await Wait();
+            WhenChanges(w => { Picture(w, $"look-{theme}-changes"); Check($"window: the list of changes follows the {theme} theme", w.Background.ToString() == wanted, w.Background.ToString()); Press(w, "Cancel"); });
+            Press(window.Review);
+        }
+
+        Press(window.Clear);
+        Check("window: Clear unticks every requirement", Ticked() == 0 && !window.Review.IsEnabled && !window.Clear.IsVisible, Main());
+        tick("Same marks");
+        Press(window, "Check again");
+        await answered();
+        Check("window: checking again unticks everything", Ticked() == 0 && !window.Review.IsEnabled, Main());
+
+        // 5,000 findings, a page at a time.
+        var many = Enumerable.Range(1, 5000).Select(i => new Issue { Category = "Structural Columns", Element = $"C{i}", Detail = "Mark C-1 is already used", ElementId = i, Fix = FixKind.SetMark, Proposed = $"T-{i}" }).ToList();
+        System.Collections.IEnumerable shown = window.Issues.ItemsSource;
+        window.Issues.ItemsSource = many;
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < 200; i++) { window.Issues.ScrollIntoView(many[i * 24 + 20]); window.UpdateLayout(); }
+        double page = timer.Elapsed.TotalMilliseconds / 200;
+        window.Issues.ItemsSource = shown;
+        Check("window: 5,000 findings scroll faster than the eye can see", page < 33, $"{page:0.0} ms for each page");
+    }
+
+    private static IEnumerable<DependencyObject> Descend(DependencyObject parent) =>
+        Enumerable.Range(0, System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent)).Select(i => System.Windows.Media.VisualTreeHelper.GetChild(parent, i)).SelectMany(c => Descend(c).Prepend(c));
 
     private static IEnumerable<TextBlock> Cells(DependencyObject parent) =>
         Enumerable.Range(0, System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent)).Select(i => System.Windows.Media.VisualTreeHelper.GetChild(parent, i))
@@ -272,10 +352,11 @@ public sealed partial class SelfTest
         timer.Start();
     }
 
-    private static void Press(Window window, string text) =>
+    private static void Press(Window window, string text) => Press(Buttons(window).Single(b => b.Content as string == text));
+
+    private static void Press(ButtonBase button) =>
         // The real click: raising only the event would not close a dialog on Cancel.
-        typeof(Button).GetMethod("OnClick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
-            .Invoke(Buttons(window).Single(b => (string)b.Content == text), null);
+        button.GetType().GetMethod("OnClick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(button, null);
 
     private static IEnumerable<Button> Buttons(DependencyObject parent) =>
         LogicalTreeHelper.GetChildren(parent).OfType<DependencyObject>().SelectMany(c => c is Button b ? new[] { b } : Buttons(c));

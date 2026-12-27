@@ -66,7 +66,7 @@ public sealed class RuleSet
         }
         catch (InvalidDataException ex)
         {
-            throw new InvalidDataException($"Nothing was checked, because '{Path.GetFileName(path)}' has mistakes:\n\n{ex.Message}\n\nChoose Edit rules, correct and save the file, then choose Check again.", ex);
+            throw new InvalidDataException($"Nothing was checked, because '{Path.GetFileName(path)}' has mistakes:\n\n{ex.Message}\n\nChoose Rules > Edit rules, correct and save the file, then choose Check again.", ex);
         }
     }
 

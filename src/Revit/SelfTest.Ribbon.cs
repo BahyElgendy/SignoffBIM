@@ -33,6 +33,7 @@ public sealed partial class SelfTest
 
         UITheme usual = UIThemeManager.CurrentTheme, canvas = UIThemeManager.CurrentCanvasTheme;
         bool follows = UIThemeManager.FollowSystemColorTheme;
+        Action putBack = KeepTheme();
         try
         {
             foreach (UITheme theme in new[] { UITheme.Dark, UITheme.Light, UITheme.Dark, usual })
@@ -44,13 +45,15 @@ public sealed partial class SelfTest
                 Check($"ribbon: the other icons follow the {theme} theme too", buttons.Skip(1).All(b => ColourAt(b.LargeImage, 32, 16, b.Name == "SignoffBIM.RuleFiles" ? 29 : 3) == wanted));
             }
         }
-        finally
-        {
-            UIThemeManager.CurrentTheme = usual;
-            UIThemeManager.CurrentCanvasTheme = canvas;
-            UIThemeManager.FollowSystemColorTheme = follows;
-        }
+        finally { putBack(); }
         Check("ribbon: the user's theme settings are back", UIThemeManager.CurrentTheme == usual && UIThemeManager.CurrentCanvasTheme == canvas && UIThemeManager.FollowSystemColorTheme == follows);
+    }
+
+    /// <summary>Remembers all three theme settings of the user, and gives back the way to restore them.</summary>
+    private static Action KeepTheme()
+    {
+        (UITheme frame, UITheme canvas, bool follows) = (UIThemeManager.CurrentTheme, UIThemeManager.CurrentCanvasTheme, UIThemeManager.FollowSystemColorTheme);
+        return () => (UIThemeManager.CurrentTheme, UIThemeManager.CurrentCanvasTheme, UIThemeManager.FollowSystemColorTheme) = (frame, canvas, follows);
     }
 
     private static string ColourAt(ImageSource image, int size, int x, int y)

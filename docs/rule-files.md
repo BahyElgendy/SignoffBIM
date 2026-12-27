@@ -3,11 +3,11 @@
 A rule file is a text file that lists what a client asks for. SignoffBIM reads it and marks each line PASS, FAIL or MANUAL. You do not need to program.
 
 ## Make one
-1. In the SignoffBIM window choose **New rules...** and name the file after the client. It opens in Notepad with examples to change.
+1. In the SignoffBIM window choose **Rules > New rules...** and name the file after the client. It opens in Notepad with examples to change.
 2. Keep one line per requirement from the client's document. Copy the examples below.
 3. Save, then choose **Check again**.
 
-To change a supplied file instead, pick it and choose **Edit rules**. That makes your own copy.
+To change a supplied file instead, pick it and choose **Rules > Edit rules**. That makes your own copy.
 
 Your files are in `%APPDATA%\SignoffBIM\Rules`. To give one to a colleague, send them the file to put in the same folder on their computer.
 
