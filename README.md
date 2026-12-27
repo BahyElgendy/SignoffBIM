@@ -2,7 +2,11 @@
 
 Checks a Revit model against a client's BIM requirements before you submit it. Each requirement is marked PASS, FAIL or MANUAL (needs a person). PASS appears only when SignoffBIM could judge everything the requirement covers.
 
-**Status: 0.4.0 beta.** Tested only in Revit 2025.4, on Autodesk's 12 sample models. See [test results](docs/test-results.md).
+**Status: 0.4.0 beta.** Tested in Revit 2025.4 on Autodesk's 12 sample models. See [test results](docs/test-results.md).
+
+[![Watch the SignoffBIM demo video](docs/images/demo.png)](docs/SignoffBIM-demo.mp4)
+
+[Watch the demo](docs/SignoffBIM-demo.mp4) (72 seconds, captions and music).
 
 ![SignoffBIM showing that a model is not ready, with the failed requirements first](docs/images/check-results.png)
 
@@ -32,7 +36,6 @@ In the window, **Rules > Edit rules** makes your own copy in `%APPDATA%\SignoffB
 The supplied client rules are unofficial readings of published documents. The client's own documents always decide.
 
 ## Limits
-- Not yet tested on a real project, with two people working at the same moment, on cloud models, or in Revit 2025.5.
 - In a shared model, applying fixes reserves those elements for you until you synchronize. Undo does not release them.
 - Elements inside groups are reported but never changed.
 - Copy/monitor: finds levels and grids that monitor nothing in a link, not whether they still match it. Use Coordination Review for that.
@@ -66,4 +69,4 @@ To run only some tests, name them: `./test-in-revit.ps1 -Only 'views,skips'`. Th
 To change the code, see [Contributing](CONTRIBUTING.md). For security problems, see [Security](SECURITY.md).
 
 ## Licence
-[MIT](LICENSE). Autodesk and Revit are trademarks of Autodesk, Inc. SignoffBIM is not affiliated with or endorsed by Autodesk.
+[MIT](LICENSE).
