@@ -6,7 +6,7 @@ Checks a Revit model against a client's BIM requirements before you submit it. E
 
 ![SignoffBIM demo: check a model, zoom to a problem, review and apply fixes, and export the report](docs/images/demo.webp)
 
-[Download the video](../../raw/main/docs/SignoffBIM-demo.mp4) (72 seconds, with music).
+[Watch on YouTube](https://youtu.be/vgPiqAlwBco) or [download the video](../../raw/main/docs/SignoffBIM-demo.mp4) (72 seconds, with music).
 
 ![SignoffBIM showing that a model is not ready, with the failed requirements first](docs/images/check-results.png)
 
