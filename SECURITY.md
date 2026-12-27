@@ -1,6 +1,6 @@
 # Security
 
-Please do not report a security problem in an issue, where other people can read it. Tell the maintainer privately instead.
+Please do not report a security problem in an issue, where other people can read it. Use the [private report form](https://github.com/BahyElgendy/SignoffBIM/security/advisories/new) instead. You need a GitHub account. Your report goes to the maintainer and is not public.
 
 Include the SignoffBIM version, the steps to repeat the problem, and what someone could do with it. Do not attach a client's model.
 
