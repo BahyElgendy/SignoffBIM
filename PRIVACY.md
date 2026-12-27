@@ -4,7 +4,7 @@ SignoffBIM has no network code, account, analytics or automatic update check. It
 
 ## What stays on your computer
 - **Your model.** Checking reads it and changes nothing. Fixes are made only when you confirm them, and are saved only when you save the model.
-- **Your rule files**, if you use **Edit rules** or **New rules...**, in `%APPDATA%\SignoffBIM\Rules`. Removing SignoffBIM leaves them there.
+- **Your rule files**, if you use **Edit rules** or **New rules...**, in `%APPDATA%\SignoffBIM\Rules`. The **Rule Files** button opens this folder, and creates it if it is missing. Removing SignoffBIM leaves it there.
 - **Excel reports**, only when you export one, in the folder you choose.
 
 ## Before you share a report

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using SignoffBIM.Core;
 
 int failed = 0;
@@ -199,6 +200,12 @@ foreach (string example in examples)
 foreach (string kind in new[] { "\"copyMonitored\",\"targets\":[\"levels\"]", "\"linkWorksets\"", "\"unusedFamilies\"", "\"emptyElevationTags\"" })
     Check($"every general setting works with {kind}", One($"{{\"title\":\"t\",\"check\":{kind},\"max\":2,\"clause\":\"1\",\"note\":\"n\",\"partlyChecked\":true}}") == "");
 Check("guide covers every check", examples.Count > 0 && Enum.GetNames<CheckKind>().All(k => guide.Contains("`" + char.ToLower(k[0]) + k[1..] + "`")));
+
+string help = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "help.html"));
+Check("the help page covers every check", Enum.GetNames<CheckKind>().All(k => help.Contains("<code>" + char.ToLower(k[0]) + k[1..] + "</code>")));
+Check("the help page needs no internet", !help.Contains("//") && !help.Contains("<script", StringComparison.OrdinalIgnoreCase));
+List<string> jumps = Regex.Matches(help, "href=\"([^\"]*)\"").Select(m => m.Groups[1].Value).ToList();
+Check("every link in the help page leads somewhere on it", jumps.Count > 0 && jumps.All(j => j.StartsWith('#') && help.Contains($"id=\"{j[1..]}\"")));
 
 CheckResult Make(CheckKind kind, int found, int max) => new()
 {

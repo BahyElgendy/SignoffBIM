@@ -17,6 +17,7 @@ if ($Restore) {
     Remove-Item "$app\rules\*.json"
     Copy-Item "$kept\rules\*.json" "$app\rules"
     Copy-Item "$kept\SignoffBIM.dll" $app -Force
+    if (Test-Path "$kept\help.html") { Copy-Item "$kept\help.html" $app -Force } else { Remove-Item "$app\help.html" -ErrorAction Ignore } # 0.3.0 had none
     Remove-Item $kept -Recurse
     'The installed version is back.'
     return
@@ -29,11 +30,13 @@ if (-not $testing) {
     if (Test-Path $kept) { Remove-Item $kept -Recurse }
     New-Item -ItemType Directory "$kept\rules" -Force | Out-Null
     Copy-Item "$app\SignoffBIM.dll" $kept
+    if (Test-Path "$app\help.html") { Copy-Item "$app\help.html" $kept }
     Copy-Item "$app\rules\*.json" "$kept\rules"
 }
 # Added before copying, so that a copy that fails half way still leaves the way back.
 (Get-FileHash "$test\SignoffBIM.dll").Hash | Add-Content "$kept\test-version.txt"
 Copy-Item "$PSScriptRoot\src\rules\*.json" "$app\rules" -Force
+Copy-Item "$PSScriptRoot\src\help.html" $app -Force
 Copy-Item "$test\SignoffBIM.dll" $app -Force
 
 if (-not $Folder) { $Folder = Join-Path $env:TEMP "SignoffBIMTest-$(Get-Date -Format yyyyMMdd-HHmmss)" }

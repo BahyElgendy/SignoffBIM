@@ -48,11 +48,11 @@ public sealed partial class SelfTest
         app.FailuresProcessing += test.OnFailures;
         try
         {
-            string only = Environment.GetEnvironmentVariable("SIGNOFFBIM_TEST_ONLY") is { Length: > 0 } some ? some : "views,elements,parameters,links,worksharing,worksets,monitored,unused,tags,speed,groups,templates,skips,detached,requests,shared,hold,held,large,samples,warnings,window";
+            string only = Environment.GetEnvironmentVariable("SIGNOFFBIM_TEST_ONLY") is { Length: > 0 } some ? some : "ribbon,views,elements,parameters,links,worksharing,worksets,monitored,unused,tags,speed,groups,templates,skips,detached,requests,shared,hold,held,large,samples,warnings,window";
             foreach (string name in only.Split(','))
                 test.Section(name, name switch
                 {
-                    "groups" => test.Groups, "shared" => test.Shared, "large" => test.Large, "samples" => test.Samples,
+                    "ribbon" => test.RibbonChecks, "groups" => test.Groups, "shared" => test.Shared, "large" => test.Large, "samples" => test.Samples,
                     "hold" => test.Hold, "held" => test.Held, "detached" => test.Detached, "templates" => test.Templates, "requests" => test.Requests, "skips" => test.Skips, "window" => test.WindowChecks,
                     "views" => test.ViewChecks, "elements" => test.ElementChecks, "parameters" => test.ParameterChecks,
                     "links" => test.LinkChecks, "worksets" => test.WorksetChecks, "monitored" => test.MonitoredChecks, "unused" => test.UnusedChecks, "tags" => test.TagChecks, "speed" => test.SpeedOfNewChecks, "worksharing" => test.WorksharingChecks, "warnings" => test.WarningChecks,

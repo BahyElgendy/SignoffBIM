@@ -18,5 +18,6 @@
     <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="[2025.0.2]" ExcludeAssets="runtime" PrivateAssets="all" />
     <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="[2025.0.2]" ExcludeAssets="runtime" PrivateAssets="all" />
     <None Include="rules\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="help.html" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

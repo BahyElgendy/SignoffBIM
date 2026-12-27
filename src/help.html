@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>SignoffBIM help</title>
+<style>
+:root { color-scheme: light dark; --bg: #F6F7F8; --card: #FFF; --text: #1B2329; --muted: #55616A; --line: #DCE1E4; --brand: #0F5E7D; }
+@media (prefers-color-scheme: dark) { :root { --bg: #2B3138; --card: #343B43; --text: #F1F4F6; --muted: #B7C1C8; --line: #4A535C; --brand: #7CC7E2; } }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 21px; margin: 40px 0 8px; }
+a { color: var(--brand); }
+code { font-family: Consolas, monospace; font-size: 0.94em; overflow-wrap: anywhere; }
+nav { margin: 20px 0 0; padding: 14px 18px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+nav a { display: inline-block; margin: 2px 18px 2px 0; }
+li { margin: 6px 0; }
+.wide { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); }
+th, td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-size: 14px; }
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>SignoffBIM help</h1>
+<p>SignoffBIM checks a Revit model against a client's BIM requirements before you submit it.</p>
+<p class="muted">This page is on your computer and works without the internet.</p>
+<nav aria-label="On this page"><a href="#check">Check a model</a><a href="#results">What the results mean</a><a href="#fix">Fix problems</a><a href="#report">Export a report</a><a href="#rules">Rule files</a><a href="#checks">What it can check</a><a href="#limits">Limits</a><a href="#trouble">If something goes wrong</a></nav>
+
+<h2 id="check">Check a model</h2>
+<ol>
+<li>Open a project and choose <b>Add-Ins &gt; SignoffBIM &gt; Check Model</b>.</li>
+<li>Under <b>Check against</b>, choose the client or your office standard.</li>
+<li>Select a requirement to see what was found. Double-click a finding to zoom to it.</li>
+</ol>
+<p>Checking never changes the model. Correct the problems, then choose <b>Check again</b>.</p>
+
+<h2 id="results">What the results mean</h2>
+<ul>
+<li><b>PASS:</b> everything the requirement covers was checked, and it is fine.</li>
+<li><b>FAIL:</b> there is something to correct.</li>
+<li><b>MANUAL:</b> a person has to confirm it. SignoffBIM shows this whenever it cannot judge everything, and says why.</li>
+</ul>
+
+<h2 id="fix">Fix problems</h2>
+<ol>
+<li>Tick the findings to fix. Only the ones SignoffBIM can fix safely have an active tick box.</li>
+<li>Choose <b>Apply ticked fixes...</b>. You see every change before it is made.</li>
+<li>Choose <b>Apply</b>. If a fix is skipped, you see why.</li>
+</ol>
+<p>One Undo in Revit reverses them all. In a shared model, the fixed elements stay reserved for you until you synchronize.</p>
+
+<h2 id="report">Export a report</h2>
+<p><b>Export report...</b> checks the model again and saves an Excel file with the results and the fixes you made. It can contain names from your model and of colleagues, so read it before you share it.</p>
+
+<h2 id="rules">Rule files</h2>
+<p>A rule file lists what a client asks for. You do not need to program.</p>
+<ul>
+<li><b>New rules...</b> starts a file for another client. It opens in Notepad with an example of every check to copy or change.</li>
+<li><b>Edit rules</b> opens your own copy of the file you are using. Your copy is then used instead of the supplied one.</li>
+<li><b>Add-Ins &gt; SignoffBIM &gt; Rule Files</b> opens the folder with your own files. The button is under the small arrow of the panel. To share a file, send it to a colleague to put in the same folder on their computer. To use the supplied rules again, delete your copy.</li>
+</ul>
+<p>If a file has a mistake, nothing is checked and SignoffBIM names the line to correct. Test a new file on a model where you already know the answers.</p>
+<p>The supplied client rules are unofficial readings of published documents. The client's own documents always decide.</p>
+
+<h2 id="checks">What it can check</h2>
+<div class="wide">
+<table>
+<thead><tr><th scope="col">In the rule file</th><th scope="col">What it finds</th><th scope="col">Can fix</th></tr></thead>
+<tbody>
+<tr><td><code>warnings</code></td><td>Revit warnings, all or some kinds</td><td></td></tr>
+<tr><td><code>duplicateMarks</code></td><td>Elements that share a Mark</td><td>Yes</td></tr>
+<tr><td><code>missingMarks</code></td><td>Elements with an empty Mark</td><td>Yes</td></tr>
+<tr><td><code>requiredParameters</code></td><td>Parameters that are empty or hold a placeholder</td><td></td></tr>
+<tr><td><code>pinned</code></td><td>Links, levels or grids that are not pinned</td><td>Yes</td></tr>
+<tr><td><code>importedCad</code></td><td>CAD that was imported instead of linked</td><td></td></tr>
+<tr><td><code>viewTemplates</code></td><td>Views on sheets without a view template</td><td>Yes</td></tr>
+<tr><td><code>viewsNotOnSheets</code></td><td>Views that are on no sheet</td><td></td></tr>
+<tr><td><code>unusedViewTemplates</code></td><td>View templates that no view uses</td><td></td></tr>
+<tr><td><code>unusedFamilies</code></td><td>Families that are not in use, and unused types of system families</td><td></td></tr>
+<tr><td><code>emptyElevationTags</code></td><td>Elevation tags that hold no view</td><td></td></tr>
+<tr><td><code>copyMonitored</code></td><td>Levels or grids that monitor nothing in a linked model</td><td></td></tr>
+<tr><td><code>linkWorksets</code></td><td>Links that share their workset with something else</td><td></td></tr>
+<tr><td><code>designOptions</code></td><td>Design options that are still open</td><td></td></tr>
+<tr><td><code>groups</code></td><td>Groups in the model</td><td></td></tr>
+<tr><td><code>worksharing</code></td><td>Whether worksharing is on</td><td></td></tr>
+<tr><td><code>view3dNamed</code></td><td>Whether a 3D view with a certain name exists</td><td></td></tr>
+<tr><td><code>manual</code></td><td>Nothing. It keeps something a person must check on the list</td><td></td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="limits">Limits</h2>
+<ul>
+<li>SignoffBIM checks how well a model is prepared, not the structural design or building codes.</li>
+<li>It does not check inside linked models.</li>
+<li>Elements inside groups are reported but never changed.</li>
+<li>Warning types and Revit's own parameter names are matched in English. In other languages, what cannot be matched is marked MANUAL.</li>
+<li>The list of fixes is forgotten when you close the window or check another model. Export the report first.</li>
+</ul>
+
+<h2 id="trouble">If something goes wrong</h2>
+<ul>
+<li><b>"Waiting for Revit" stays on screen:</b> finish or cancel the command or message that is open in Revit.</li>
+<li><b>The first click in the window does nothing:</b> this can happen after working in Revit. Click again.</li>
+<li><b>Check Model is grey:</b> open a project first.</li>
+<li><b>The report is not saved:</b> close it in Excel and export again.</li>
+</ul>
+</main>
+</body>
+</html>

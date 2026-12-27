@@ -32,4 +32,5 @@ $view.Close()
 foreach ($o in $view, $db, $reader) { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($o) } # or the next build finds the file in use
 $difference = Compare-Object @($packed | Where-Object { $_ -like '*.json' -and $_ -ne 'SignoffBIM.deps.json' }) @((Get-ChildItem src\rules\*.json).Name)
 if ($difference) { throw "The rule files in the installer are not the ones in src\rules: $($difference.InputObject -join ', ')" }
+if ($packed -notcontains 'help.html') { throw 'The help page is missing from the installer.' }
 "{0}  {1:N0} KB, {2} files" -f $msi.Name, ($msi.Length / 1KB), $packed.Count

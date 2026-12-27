@@ -7,6 +7,7 @@
   <ItemGroup>
     <Compile Include="..\src\Core\*.cs" LinkBase="Core" />
     <None Include="..\docs\rule-files.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\src\help.html" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\src\rules\*.json" LinkBase="rules" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
