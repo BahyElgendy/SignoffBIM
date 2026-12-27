@@ -4,9 +4,9 @@ Checks a Revit model against a client's BIM requirements before you submit it. E
 
 **Status: 0.4.0 beta.** Tested in Revit 2025.4 on Autodesk's 12 sample models. See [test results](docs/test-results.md).
 
-[![Watch the SignoffBIM demo video](docs/images/demo.png)](docs/SignoffBIM-demo.mp4)
+![SignoffBIM demo: check a model, zoom to a problem, review and apply fixes, and export the report](docs/images/demo.webp)
 
-[Watch the demo](docs/SignoffBIM-demo.mp4) (72 seconds, captions and music).
+[Download the video](../../raw/main/docs/SignoffBIM-demo.mp4) (72 seconds, with music).
 
 ![SignoffBIM showing that a model is not ready, with the failed requirements first](docs/images/check-results.png)
 
